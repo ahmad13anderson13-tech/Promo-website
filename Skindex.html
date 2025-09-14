@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Set For Life — Code Checker</title>
+  <meta name="description" content="Simple landing page with one code entry and eligibility check." />
+  <style>
+    :root{
+      --bg:#0b0b0f; --card:#10131a; --muted:#a7b0c0; --text:#e8edf7; --primary:#1e63ff; --primary-700:#164cd1; --success:#22c55e; --danger:#ef4444; --accent:#ff184c;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 50% -10%, #3b0a0a 0%, #150404 40%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .wrapper{min-height:100%; display:grid; place-items:center; padding:28px}
+    .phone{
+      max-width:420px; width:100%; background:linear-gradient(180deg, #1a1d27 0%, #0f1219 100%);
+      border:1px solid #232838; border-radius:28px; box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.02);
+      overflow:hidden; position:relative;
+    }
+    /* top status bar mimic */
+    .status{position:relative; height:16px;}
+    .badge{
+      position:absolute; top:14px; left:16px; background:linear-gradient(90deg, #ff9f1c, #ff4d00);
+      color:#1c1006; font-weight:700; font-size:12px; letter-spacing:.2px;
+      padding:8px 12px; border-radius:999px; box-shadow:0 8px 20px rgba(255,112,0,.35);
+    }
+    .hero{
+      position:relative; padding:72px 22px 26px; text-align:center; overflow:hidden;
+      background:
+        radial-gradient(1000px 340px at 50% 0%, rgba(255,25,25,.25) 0%, rgba(255,0,0,.05) 60%, transparent 100%),
+        linear-gradient(180deg, rgba(255,0,0,.18), rgba(255,0,0,.06));
+    }
+    .money{position:absolute; inset:0; background-image:url('data:image/svg+xml;utf8,\
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">\
+        <defs>\
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">\
+            <stop stop-color="%23ffffff" stop-opacity="0.12"/>\
+            <stop offset="1" stop-color="%23ffffff" stop-opacity="0.02"/>\
+          </linearGradient>\
+        </defs>\
+        <g fill="url(%23g)" transform="rotate(-8 300 150)">\
+          <rect x="10"  y="40" width="140" height="70" rx="6"/>\
+          <rect x="180" y="5"  width="120" height="60" rx="6"/>\
+          <rect x="330" y="30" width="150" height="65" rx="6"/>\
+          <rect x="120" y="140" width="160" height="70" rx="6"/>\
+          <rect x="310" y="120" width="135" height="60" rx="6"/>\
+          <rect x="60"  y="230" width="150" height="60" rx="6"/>\
+          <rect x="250" y="210" width="170" height="70" rx="6"/>\
+        </g>\
+      </svg>'); opacity:.35; background-size:cover; filter:blur(.3px);
+    }
+    h1{margin:0; font-size:28px; line-height:1.1; text-transform:uppercase; letter-spacing:1px}
+    .sub{margin-top:6px; font-weight:700; font-size:14px; letter-spacing:.4px; color:#f3f4f6}
+    .date{margin-top:8px; font-size:13px; color:#d1d5db}
+    .media{display:flex; gap:10px; justify-content:center; align-items:center; margin-top:14px; opacity:.9}
+    .media span{height:18px; width:44px; border-radius:4px; background:#fff; display:inline-block}
+
+    .card{background:var(--card); padding:22px; border-top:1px solid #202636}
+    .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700}
+    .field{margin-top:10px; display:flex; gap:10px}
+    input[type="text"]{
+      flex:1; height:44px; border-radius:12px; border:1px solid #2a3143; background:#0c0f16; color:var(--text);
+      padding:0 12px; font-size:16px; outline:none; transition:border .15s ease, box-shadow .15s ease;
+    }
+    input[type="text"]:focus{border-color:#3b82f6; box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+    button{
+      height:44px; padding:0 18px; border-radius:12px; border:1px solid transparent; cursor:pointer; user-select:none;
+      background:linear-gradient(180deg, var(--primary), var(--primary-700)); color:#fff; font-weight:800; letter-spacing:.4px;
+      box-shadow:0 10px 24px rgba(30,99,255,.35);
+    }
+    button:active{transform:translateY(1px)}
+    .hint{margin-top:10px; font-size:12px; color:var(--muted)}
+
+    .alert{margin-top:14px; padding:12px 14px; border-radius:12px; font-weight:600; display:none}
+    .alert.ok{background:rgba(34,197,94,.1); color:#86efac; border:1px solid rgba(34,197,94,.35)}
+    .alert.err{background:rgba(239,68,68,.08); color:#fecaca; border:1px solid rgba(239,68,68,.35)}
+
+    /* success modal */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.6); backdrop-filter:blur(3px);}
+    .modal .box{width:min(520px, 92vw); background:#0c111b; border:1px solid #273048; border-radius:20px; padding:28px; text-align:center}
+    .modal h2{margin:0 0 8px; font-size:26px}
+    .modal p{margin:0; color:var(--muted)}
+    .close{margin-top:18px; background:#1f2937; border-color:#374151}
+
+    /* confetti */
+    .confetti{position:fixed; pointer-events:none; inset:0; overflow:hidden}
+    .piece{position:absolute; width:10px; height:14px; opacity:.95}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="phone">
+      <div class="status"></div>
+
+      <div class="hero">
+        <span class="badge">LAST DAY TO ENTER 08/12</span>
+        <div class="money" aria-hidden="true"></div>
+        <h1>WIN A $1,000,000</h1>
+        <div class="sub">SET FOR LIFE PRIZE</div>
+        <div class="date">ON NOVEMBER 30TH · Winner announced on</div>
+        <div class="media" aria-label="media logos placeholders">
+          <span title="Logo 1"></span>
+          <span title="Logo 2"></span>
+          <span title="Logo 3"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Enter your code to check for the result or eligibility</div>
+        <form class="field" id="check-form">
+          <input id="code" type="text" inputmode="latin" placeholder="Enter Your Code" autocomplete="one-time-code" />
+          <button id="check" type="submit">CHECK</button>
+        </form>
+        <div id="msg-ok" class="alert ok">✅ Code accepted. You are eligible! 🎉</div>
+        <div id="msg-err" class="alert err">❌ Sorry, that code is not recognized. Please try again.</div>
+        <div class="hint">Tip: You can configure the accepted code(s) inside the HTML — see <code>VALID_CODES</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success modal -->
+  <div class="modal" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="box">
+      <h2 id="modal-title">🎉 Congratulations!</h2>
+      <p>Your entry has been verified. Keep an eye out for the announcement on <strong>November 30th</strong>.</p>
+      <button class="close" id="close-modal">Close</button>
+    </div>
+  </div>
+
+  <!-- Confetti container -->
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    // ====== CONFIG ======
+    // Add or change codes here. Case-insensitive. You can also use a single code like ["HYPE123"].
+    const VALID_CODES = ["HYPE123", "WIN2024", "SETLIFE1"]; 
+
+    // ====== Logic ======
+    const form = document.getElementById('check-form');
+    const input = document.getElementById('code');
+    const ok = document.getElementById('msg-ok');
+    const err = document.getElementById('msg-err');
+    const modal = document.getElementById('success-modal');
+    const closeBtn = document.getElementById('close-modal');
+
+    function isValid(code){
+      const c = (code || '').trim().toUpperCase();
+      return VALID_CODES.includes(c);
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      ok.style.display = 'none';
+      err.style.display = 'none';
+
+      const code = input.value;
+      if(isValid(code)){
+        ok.style.display = 'block';
+        input.value = '';
+        openModal();
+        launchConfetti();
+      } else {
+        err.style.display = 'block';
+        input.focus();
+      }
+    });
+
+    closeBtn.addEventListener('click', ()=> closeModal());
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+    function openModal(){ modal.style.display = 'grid'; }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    // Simple confetti generator (no libraries)
+    function launchConfetti(){
+      const root = document.getElementById('confetti');
+      root.innerHTML = '';
+      const colors = ["#ffffff", "#ff184c", "#22c55e", "#1e63ff", "#f59e0b"];
+      const pieces = 120;
+      for(let i=0;i<pieces;i++){
+        const d = document.createElement('div');
+        d.className = 'piece';
+        d.style.left = Math.random()*100 + 'vw';
+        d.style.top = '-20px';
+        d.style.background = colors[(Math.random()*colors.length)|0];
+        d.style.transform = `rotate(${Math.random()*360}deg)`;
+        d.style.borderRadius = Math.random()>.6 ? '50%':'3px';
+        d.style.animation = `fall ${2 + Math.random()*2}s cubic-bezier(.2,.7,.2,1) forwards`;
+        root.appendChild(d);
+      }
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.95}}`;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
